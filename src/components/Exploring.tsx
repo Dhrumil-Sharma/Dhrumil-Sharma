@@ -117,7 +117,7 @@ export function Exploring() {
             </div>
 
             {/* Keyed transition wrapper animates opacity + subtle lift without shifting outer panel height */}
-            <div key={activeTopic.id} className="explore-content-enter my-8 min-h-[144px] flex flex-col justify-center">
+            <div key={activeTopic.id} className="explore-content-enter my-8 min-h-[176px] sm:min-h-[152px] flex flex-col justify-center">
               <p className="font-mono text-mono-sm text-on-navy-muted">
                 &gt; explore(&quot;
                 <span className="text-blue-400">{activeTopic.cmd}</span>

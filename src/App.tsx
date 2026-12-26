@@ -20,25 +20,64 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [activeStudy, setActiveStudy] = useState<CaseStudyData | null>(null);
 
-  // Track active navigation link smoothly
+  // Deterministic scroll-spy for active navigation state (zero flicker, exact top/bottom handling)
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: '-30% 0px -60% 0px' }
-    );
+    let rafId = 0;
 
-    OBSERVED_SECTIONS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    const computeActiveSection = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      const winHeight = window.innerHeight;
 
-    return () => observer.disconnect();
+      // Always keep Home active at or near the very top of the page
+      if (scrollY <= 80) {
+        setActiveSection((prev) => (prev === 'home' ? prev : 'home'));
+        return;
+      }
+
+      // Always highlight Contact when scrolled to the bottom of the page
+      if (scrollY + winHeight >= docHeight - 24) {
+        setActiveSection((prev) => (prev === 'contact' ? prev : 'contact'));
+        return;
+      }
+
+      const headerEl = document.querySelector('header');
+      const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 65;
+      const activationLine = headerHeight + 120;
+
+      let current = 'home';
+      for (const id of OBSERVED_SECTIONS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        if (top <= activationLine) {
+          current = id;
+        } else {
+          break;
+        }
+      }
+
+      setActiveSection((prev) => (prev === current ? prev : current));
+    };
+
+    const scheduleCompute = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(computeActiveSection);
+      }
+    };
+
+    window.addEventListener('scroll', scheduleCompute, { passive: true });
+    window.addEventListener('resize', scheduleCompute, { passive: true });
+    window.addEventListener('hashchange', scheduleCompute);
+    computeActiveSection();
+
+    return () => {
+      window.removeEventListener('scroll', scheduleCompute);
+      window.removeEventListener('resize', scheduleCompute);
+      window.removeEventListener('hashchange', scheduleCompute);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // One-shot calm reveal observer for non-timeline content blocks
@@ -55,6 +94,21 @@ export default function App() {
       return;
     }
 
+    // Immediately reveal any element already in or above the viewport on mount
+    // so fast jumps or tall sections never get stuck invisible
+    const remaining: HTMLElement[] = [];
+    const vh = window.innerHeight;
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96) {
+        el.classList.add('is-visible');
+      } else {
+        remaining.push(el);
+      }
+    });
+
+    if (remaining.length === 0) return;
+
     const revealObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -64,10 +118,10 @@ export default function App() {
           }
         });
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+      { rootMargin: '0px 0px -24px 0px', threshold: 0.01 }
     );
 
-    targets.forEach((el) => revealObserver.observe(el));
+    remaining.forEach((el) => revealObserver.observe(el));
 
     return () => revealObserver.disconnect();
   }, []);

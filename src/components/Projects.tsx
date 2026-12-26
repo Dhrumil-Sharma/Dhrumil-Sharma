@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, MapPin, Search, Store, Truck } from 'lucide-react';
+import { ArrowRight, ExternalLink, MapPin, Search, Store, Truck } from 'lucide-react';
 import type { CaseStudyData } from '../data/portfolio';
 import { CASE_STUDIES } from '../data/portfolio';
 
@@ -15,8 +15,31 @@ const DEMO_STORES: { category: StoreCategory; name: string; subtitle: string }[]
   { category: 'Bakery', name: 'Local Bakery', subtitle: 'Breads · Snacks' },
 ];
 
+const PANCHAL_SCREENSHOTS = [
+  {
+    id: 'home',
+    label: 'Home',
+    src: '/assets/aistudio/Screenshot_2026-12-26_at_2.41.27_PM_d2356bf0.png',
+    alt: 'Panchal SK & Associates live website homepage showing strategic accounting, finance, and advisory hero section',
+  },
+  {
+    id: 'about',
+    label: 'About',
+    src: '/assets/aistudio/Screenshot_2026-12-26_at_2.42.05_PM_ec8f32e6.png',
+    alt: 'Panchal SK & Associates website About page featuring firm overview and Ahmedabad to United Kingdom advisory presence',
+  },
+  {
+    id: 'certificates',
+    label: 'Trust Centre',
+    src: '/assets/aistudio/Screenshot_2026-12-26_at_2.45.00_PM_b0b3d2de.png',
+    alt: 'Panchal SK & Associates website Trust Centre showcasing firm certifications and credentials',
+  },
+] as const;
+
 export function Projects({ onOpenCaseStudy }: ProjectsProps) {
   const [selectedCategory, setSelectedCategory] = useState<StoreCategory>('Grocery');
+  const [activeScreenshotIdx, setActiveScreenshotIdx] = useState(0);
+  const activeScreenshot = PANCHAL_SCREENSHOTS[activeScreenshotIdx];
 
   return (
     <section
@@ -237,7 +260,7 @@ export function Projects({ onOpenCaseStudy }: ProjectsProps) {
                 </h3>
 
                 <p className="mt-4 font-body text-body-md text-on-surface-muted text-pretty">
-                  Worked on a professional digital presence for an accounting and advisory firm, focusing on a trustworthy visual identity, clear service presentation and responsive website experience.
+                  Worked on a professional digital presence for Panchal SK &amp; Associates, an accounting and advisory firm. The project focused on presenting professional services through a clean, trustworthy and structured website experience.
                 </p>
 
                 <div className="mt-6">
@@ -255,15 +278,15 @@ export function Projects({ onOpenCaseStudy }: ProjectsProps) {
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
-                      Clear service communication
+                      Service communication
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                      Responsive website experience
                     </li>
                     <li className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
                       User-friendly navigation
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
-                      Responsive web experience
                     </li>
                   </ul>
                 </div>
@@ -282,11 +305,11 @@ export function Projects({ onOpenCaseStudy }: ProjectsProps) {
                 </div>
               </div>
 
-              <footer className="mt-8 pt-4">
+              <footer className="mt-8 pt-4 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onOpenCaseStudy(CASE_STUDIES.panchal)}
-                  className="group btn-motion inline-flex items-center gap-2 rounded bg-navy px-5 py-2.5 font-label text-label-lg text-on-navy hover:bg-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="group btn-motion inline-flex items-center gap-2 rounded bg-navy px-5 py-2.5 font-label text-label-lg text-on-navy hover:bg-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>View Case Study</span>
                   <ArrowRight
@@ -294,54 +317,90 @@ export function Projects({ onOpenCaseStudy }: ProjectsProps) {
                     aria-hidden="true"
                   />
                 </button>
+
+                <a
+                  href="https://panchalsk-uk.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group btn-motion inline-flex items-center gap-2 rounded border border-outline bg-surface-elevated px-5 py-2.5 font-label text-label-lg text-on-surface hover:border-primary/60 hover:bg-primary-soft/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary whitespace-nowrap shrink-0"
+                >
+                  <span>Open Project</span>
+                  <ExternalLink
+                    className="w-4 h-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
               </footer>
             </div>
 
-            {/* Right Visual Preview */}
-            <div className="lg:col-span-6 relative flex flex-col justify-end bg-surface arch-grid p-8 pt-16 border-b lg:border-b-0 lg:border-l border-outline min-h-[380px] order-1 lg:order-2 overflow-hidden">
-              <span className="absolute top-5 left-5 z-10 rounded-full border border-outline bg-surface-elevated px-3 py-1 font-mono text-mono-sm uppercase tracking-wider text-on-surface-muted">
-                Illustrative Mockup
-              </span>
+            {/* Right Visual Preview: Real Website Screenshots */}
+            <div className="lg:col-span-6 relative flex flex-col justify-center gap-3.5 bg-surface arch-grid p-5 sm:p-6 lg:p-7 border-b lg:border-b-0 lg:border-l border-outline order-1 lg:order-2 overflow-hidden">
+              {/* Subtle Browser Window Frame */}
+              <div className="w-full rounded-lg border border-outline bg-surface-elevated shadow-md overflow-hidden">
+                <div className="flex items-center justify-between gap-3 border-b border-outline bg-surface px-3.5 py-2">
+                  <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-outline-strong" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-outline-strong" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-outline-strong" />
+                  </div>
+                  <span className="font-mono text-[11px] text-on-surface-muted truncate">
+                    panchalsk-uk.vercel.app
+                  </span>
+                  <span className="font-mono text-[11px] text-on-surface-muted whitespace-nowrap shrink-0">
+                    {activeScreenshot.label}
+                  </span>
+                </div>
 
-              {/* Browser Window Mockup */}
-              <div className="card-project-preview mx-auto w-full max-w-md rounded-t-lg border-x border-t border-outline bg-surface-elevated shadow-lg overflow-hidden">
-                <div className="flex items-center gap-1.5 border-b border-outline bg-surface px-3 py-2">
-                  <span className="h-2 w-2 rounded-full bg-outline-strong" aria-hidden="true" />
-                  <span className="h-2 w-2 rounded-full bg-outline-strong" aria-hidden="true" />
-                  <span className="h-2 w-2 rounded-full bg-outline-strong" aria-hidden="true" />
+                <div className="relative w-full aspect-[2880/1699] bg-surface-elevated overflow-hidden">
+                  <img
+                    key={activeScreenshot.id}
+                    src={activeScreenshot.src}
+                    alt={activeScreenshot.alt}
+                    referrerPolicy="no-referrer"
+                    className="card-project-preview screenshot-fade-in block w-full h-full object-cover object-top"
+                  />
                 </div>
-                <div className="flex items-center justify-between gap-2 bg-navy px-4 py-2.5 text-on-navy">
-                  <span className="font-mono text-mono-sm tracking-wider whitespace-nowrap">
-                    PANCHAL SK &amp; ASSOCIATES
-                  </span>
-                  <span className="hidden sm:inline font-body text-body-sm text-on-navy-muted whitespace-nowrap">
-                    Services · About · Contact
-                  </span>
-                </div>
-                <div className="p-5 space-y-4">
-                  <div>
-                    <span className="font-mono text-mono-sm uppercase tracking-wider text-primary">
-                      Accounting &amp; Advisory
-                    </span>
-                    <h4 className="mt-1 font-headline text-title-md text-on-surface">
-                      Clear, trustworthy guidance for your business.
-                    </h4>
-                    <span className="mt-3 inline-block rounded bg-primary-soft px-3 py-1 font-label text-label-md text-on-primary-soft">
-                      Get in touch
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2.5 pt-1">
-                    {['Accounting', 'Taxation', 'Advisory'].map((service) => (
-                      <div
-                        key={service}
-                        className="rounded border border-outline bg-surface p-2.5"
-                      >
-                        <span className="block h-2 w-2 rounded-full bg-primary-soft mb-2" />
-                        <p className="font-label text-label-md text-on-surface">{service}</p>
+              </div>
+
+              {/* Supporting Screenshot Selector Strip */}
+              <div
+                className="grid grid-cols-3 gap-2.5"
+                role="tablist"
+                aria-label="Panchal SK & Associates website screenshots"
+              >
+                {PANCHAL_SCREENSHOTS.map((shot, idx) => {
+                  const isActive = idx === activeScreenshotIdx;
+                  return (
+                    <button
+                      key={shot.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveScreenshotIdx(idx)}
+                      className={`group rounded-md border overflow-hidden bg-surface-elevated text-left transition-[border-color,opacity,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive
+                          ? 'border-primary ring-2 ring-primary/15 opacity-100'
+                          : 'border-outline opacity-75 hover:opacity-100 hover:border-outline-strong'
+                      }`}
+                    >
+                      <div className="w-full aspect-[2880/1699] overflow-hidden bg-surface">
+                        <img
+                          src={shot.src}
+                          alt={`${shot.label} preview thumbnail`}
+                          referrerPolicy="no-referrer"
+                          className="block w-full h-full object-cover object-top transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                        />
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      <span
+                        className={`block px-2 py-1 font-mono text-[11px] truncate transition-colors ${
+                          isActive ? 'text-primary' : 'text-on-surface-muted group-hover:text-on-surface'
+                        }`}
+                      >
+                        {shot.label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </article>

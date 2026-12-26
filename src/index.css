@@ -190,10 +190,19 @@
   }
 }
 
+@keyframes screenshotFadeIn {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 76px;
+    scroll-padding-top: 68px;
   }
 
   .arch-grid {
@@ -308,6 +317,10 @@
 
   .modal-panel-enter {
     animation: modalPanelIn 280ms var(--motion-ease) both;
+  }
+
+  .screenshot-fade-in {
+    animation: screenshotFadeIn 240ms var(--motion-ease) forwards;
   }
 
   .editor-caret-blink {

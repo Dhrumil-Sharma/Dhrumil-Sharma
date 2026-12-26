@@ -173,7 +173,7 @@ export const CASE_STUDIES: Record<'dhrukymart' | 'panchal', CaseStudyData> = {
     overview:
       'Designed and developed a professional digital presence for Panchal SK & Associates, an accounting and advisory firm.',
     problem:
-      'The firm needed a structured, trustworthy online presence that communicates its accounting and advisory services clearly to prospective clients.',
+      'The firm needed a structured, trustworthy online presence specifically for the UK market that communicates its accounting and advisory services clearly to prospective UK clients.',
     approach:
       'Focused on clean corporate typography, clear service categorization, straightforward navigation, and responsive layout across desktop and mobile devices.',
     features: [
@@ -184,7 +184,7 @@ export const CASE_STUDIES: Record<'dhrukymart' | 'panchal', CaseStudyData> = {
       'Responsive web experience',
     ],
     contribution:
-      'Handled requirements discovery, visual structure, responsive frontend implementation, and content organization.',
+      'Built the full website end to end — handling requirements discovery, visual structure, responsive frontend implementation, and content organization.',
     lessons:
       'For professional advisory firms, clarity, restraint, and readable structure communicate credibility far better than decorative complexity.',
   },

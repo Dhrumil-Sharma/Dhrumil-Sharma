@@ -13,14 +13,19 @@ export function Journey() {
   const [activatedYears, setActivatedYears] = useState<Record<string, boolean>>({});
   const [expandedYears, setExpandedYears] = useState<Record<string, boolean>>({});
 
-  // Keep the continuous rail anchored exactly from the first dot center to the last dot center
+  // Keep the continuous rail anchored between first and last dot centers
+  // and update progressive fill via GPU scaleY without React re-renders
   useEffect(() => {
-    const syncRailBounds = () => {
+    let rafId = 0;
+
+    const updateRail = () => {
+      rafId = 0;
       const list = listRef.current;
       const railWrap = railWrapRef.current;
+      const fill = fillRef.current;
       const firstDot = firstDotRef.current;
       const lastDot = lastDotRef.current;
-      if (!list || !railWrap || !firstDot || !lastDot) return;
+      if (!list || !railWrap || !fill || !firstDot || !lastDot) return;
 
       const listRect = list.getBoundingClientRect();
       const firstRect = firstDot.getBoundingClientRect();
@@ -29,54 +34,36 @@ export function Journey() {
       const topOffset = firstRect.top + firstRect.height / 2 - listRect.top;
       const bottomOffset = listRect.bottom - (lastRect.top + lastRect.height / 2);
 
-      railWrap.style.top = `${Math.round(topOffset)}px`;
-      railWrap.style.bottom = `${Math.round(Math.max(0, bottomOffset))}px`;
-    };
+      railWrap.style.top = `${topOffset}px`;
+      railWrap.style.bottom = `${Math.max(0, bottomOffset)}px`;
 
-    const list = listRef.current;
-    const resizeObserver = new ResizeObserver(syncRailBounds);
-    if (list) resizeObserver.observe(list);
-    window.addEventListener('resize', syncRailBounds, { passive: true });
-    syncRailBounds();
-
-    return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', syncRailBounds);
-    };
-  }, [expandedYears]);
-
-  // GPU-friendly progressive rail fill (zero React re-renders during scroll)
-  useEffect(() => {
-    let rafId = 0;
-
-    const updateFill = () => {
-      rafId = 0;
-      const railWrap = railWrapRef.current;
-      const fill = fillRef.current;
-      if (!railWrap || !fill) return;
-
-      const rect = railWrap.getBoundingClientRect();
-      if (rect.height <= 0) return;
+      const railRect = railWrap.getBoundingClientRect();
+      if (railRect.height <= 0) return;
 
       const viewportAnchor = window.innerHeight * 0.68;
-      const progress = Math.min(1, Math.max(0, (viewportAnchor - rect.top) / rect.height));
+      const progress = Math.min(1, Math.max(0, (viewportAnchor - railRect.top) / railRect.height));
       fill.style.transform = `scaleY(${progress.toFixed(4)})`;
     };
 
-    const scheduleFill = () => {
+    const scheduleUpdate = () => {
       if (!rafId) {
-        rafId = requestAnimationFrame(updateFill);
+        rafId = window.requestAnimationFrame(updateRail);
       }
     };
 
-    window.addEventListener('scroll', scheduleFill, { passive: true });
-    window.addEventListener('resize', scheduleFill, { passive: true });
-    updateFill();
+    const list = listRef.current;
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
+    if (list) resizeObserver.observe(list);
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    updateRail();
 
     return () => {
-      window.removeEventListener('scroll', scheduleFill);
-      window.removeEventListener('resize', scheduleFill);
-      if (rafId) cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -92,6 +79,27 @@ export function Journey() {
       return;
     }
 
+    // Immediately activate any milestone already visible at or above the viewport on mount
+    const vh = window.innerHeight;
+    const initiallyVisible: Record<string, boolean> = {};
+    const toObserve: HTMLLIElement[] = [];
+
+    itemRefs.current.forEach((el) => {
+      if (!el) return;
+      const year = el.dataset.year;
+      if (year && el.getBoundingClientRect().top < vh * 0.96) {
+        initiallyVisible[year] = true;
+      } else {
+        toObserve.push(el);
+      }
+    });
+
+    if (Object.keys(initiallyVisible).length > 0) {
+      setActivatedYears((prev) => ({ ...prev, ...initiallyVisible }));
+    }
+
+    if (toObserve.length === 0) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -104,12 +112,10 @@ export function Journey() {
           }
         });
       },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
+      { rootMargin: '0px 0px -24px 0px', threshold: 0.01 }
     );
 
-    itemRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
+    toObserve.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
   }, []);
@@ -187,7 +193,7 @@ export function Journey() {
 
                 {/* Column 2: Consistent aligned milestone content card */}
                 <article
-                  className={`reveal-item ${isActivated ? 'is-visible' : ''} rounded-md border bg-surface-elevated p-6 transition-[border-color,box-shadow,opacity,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`reveal-item ${isActivated ? 'is-visible' : ''} rounded-md border bg-surface-elevated p-6 ${
                     item.isCurrent
                       ? 'border-primary shadow-sm'
                       : 'border-outline hover:border-outline-strong hover:shadow-sm'

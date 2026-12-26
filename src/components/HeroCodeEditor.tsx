@@ -323,6 +323,7 @@ export function HeroCodeEditor() {
     setPointerVisible(false);
     setShowRipple(false);
     setCharCount(TOTAL_CHARS);
+    manualSavedRef.current = true;
     if (phase !== 'saved') {
       setPhase('pause-end');
     }
