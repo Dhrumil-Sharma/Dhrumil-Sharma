@@ -165,6 +165,31 @@
   }
 }
 
+@keyframes editorCaretBlink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes editorClickRipple {
+  0% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.1);
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -283,6 +308,36 @@
 
   .modal-panel-enter {
     animation: modalPanelIn 280ms var(--motion-ease) both;
+  }
+
+  .editor-caret-blink {
+    animation: editorCaretBlink 950ms steps(1, end) infinite;
+  }
+
+  .editor-click-ripple {
+    animation: editorClickRipple 420ms var(--motion-ease) forwards;
+  }
+
+  .editor-pointer-enter {
+    transition: opacity 220ms var(--motion-ease);
+  }
+
+  .editor-pointer-move {
+    transition:
+      transform 820ms var(--motion-ease),
+      opacity 220ms var(--motion-ease);
+  }
+
+  .editor-pointer-click {
+    transition:
+      transform 130ms var(--motion-ease),
+      opacity 200ms var(--motion-ease);
+  }
+
+  .editor-pointer-saved {
+    transition:
+      transform 200ms var(--motion-ease),
+      opacity 360ms var(--motion-ease);
   }
 
   /* Refined Desktop Custom Cursor */
