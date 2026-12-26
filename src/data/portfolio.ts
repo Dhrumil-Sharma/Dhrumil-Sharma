@@ -108,10 +108,16 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
     badge: '2024',
     title: 'From Learning to Real-World Development',
     description:
-      'Moved beyond the fundamentals and started developing websites and working on multiple projects for real clients. Gained practical experience understanding requirements, designing solutions and transforming ideas into working websites.',
+      'Moved beyond the fundamentals, developed websites for real clients and gained hands-on experience turning ideas into digital solutions. Also became Co-Founder of Marketing Bishop, taking my first step into entrepreneurship and agency building.',
     takeaway:
       'Learned how to translate real stakeholder needs into structured, responsive web experiences with clear communication and reliable delivery.',
-    tags: ['Web Development', 'Client Projects', 'Website Development'],
+    tags: [
+      'Web Development',
+      'Client Projects',
+      'Website Development',
+      'Co-Founder — Marketing Bishop',
+    ],
+    highlightedTag: 'Co-Founder — Marketing Bishop',
   },
   {
     year: '2025',
